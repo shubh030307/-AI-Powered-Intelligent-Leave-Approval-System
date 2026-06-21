@@ -1,0 +1,10 @@
+{
+  "ProjectType": "WebApp",
+  "WebAppSettings": {
+    "AppId": "ID3b034150fcbd4bcb82a09bd4009d59af",
+    "IsCoreProject": true
+  },
+  "Name": "Process Execution",
+  "Description": null,
+  "MainFile": "Main.xaml"
+}

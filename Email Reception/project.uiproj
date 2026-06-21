@@ -1,0 +1,6 @@
+{
+  "ProjectType": "Process",
+  "Name": "Email Reception",
+  "Description": null,
+  "MainFile": "Main.xaml"
+}

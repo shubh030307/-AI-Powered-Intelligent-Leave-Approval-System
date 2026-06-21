@@ -1,0 +1,134 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+  "$id": "entry-points.json",
+  "entryPoints": [
+    {
+      "filePath": "/content/agent.json",
+      "type": "agent",
+      "uniqueId": "9c3edbf4-50bd-45bd-9269-5c8d1c9dde2e",
+      "input": {
+        "type": "object",
+        "properties": {
+          "senderName": {
+            "type": "string",
+            "description": "Full name of the employee sending the email. Used to personalize the response. Example: 'John Smith'."
+          },
+          "senderEmail": {
+            "type": "string",
+            "format": "email",
+            "description": "Email address of the employee. Used as the recipient address for the reply. Example: 'john.smith@company.com'."
+          },
+          "employeeId": {
+            "type": "string",
+            "description": "Unique employee ID. Used to look up employee details, leave balance, or expense records. Example: 'EMP-00123'. Omit if not provided."
+          },
+          "department": {
+            "type": "string",
+            "description": "Department of the employee. Helps route policy queries or expense approvals. Example: 'Engineering', 'Finance'. Omit if not provided."
+          },
+          "emailSubject": {
+            "type": "string",
+            "description": "Subject line of the incoming employee email. Helps classify the request type. Example: 'Leave Request for Next Week'."
+          },
+          "emailBody": {
+            "type": "string",
+            "description": "Full body text of the incoming employee email. Primary input for identifying intent, extracting details, and generating the response. Must not be empty."
+          },
+          "attachments": {
+            "type": "array",
+            "description": "Optional file attachments included in the employee email (e.g., expense receipts, medical certificates). Each item is a job-attachment reference.",
+            "items": {
+              "$ref": "#/definitions/job-attachment"
+            }
+          }
+        },
+        "required": [
+          "senderName",
+          "senderEmail",
+          "emailSubject",
+          "emailBody"
+        ],
+        "definitions": {
+          "job-attachment": {
+            "type": "object",
+            "required": [
+              "ID"
+            ],
+            "x-uipath-resource-kind": "JobAttachment",
+            "properties": {
+              "ID": {
+                "type": "string",
+                "description": "Orchestrator attachment key"
+              },
+              "FullName": {
+                "type": "string",
+                "description": "File name"
+              },
+              "MimeType": {
+                "type": "string",
+                "description": "The MIME type of the content, such as \"application/json\" or \"image/png\""
+              },
+              "Metadata": {
+                "type": "object",
+                "description": "Dictionary<string, string> of metadata",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "title": "Inputs"
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "emailCategory": {
+            "type": "string",
+            "enum": [
+              "LeaveRequest",
+              "HRPolicyQuery",
+              "ExpenseQuery",
+              "Other"
+            ],
+            "description": "Classified category of the incoming employee email. One of: 'LeaveRequest', 'HRPolicyQuery', 'ExpenseQuery', 'Other'."
+          },
+          "responseSubject": {
+            "type": "string",
+            "description": "Subject line for the outgoing reply email. Should be prefixed with 'Re:' and reflect the original subject. Example: 'Re: Leave Request for Next Week'."
+          },
+          "responseBody": {
+            "type": "string",
+            "description": "Full body of the professional HR reply email. Must be clear, polite, and address the employee's request completely. Includes greeting, main content, and closing."
+          },
+          "recipientEmail": {
+            "type": "string",
+            "format": "email",
+            "description": "Email address to send the reply to. Should match the senderEmail from the input."
+          },
+          "actionTaken": {
+            "type": "string",
+            "description": "Short summary of the action taken by the agent. Example: 'Leave request logged and forwarded to manager for approval', 'Provided maternity leave policy details', 'Retrieved expense reimbursement status for EMP-00123'."
+          },
+          "requiresFollowUp": {
+            "type": "boolean",
+            "description": "True if the request could not be fully resolved and needs manual HR follow-up. False if the request was fully addressed."
+          },
+          "followUpNotes": {
+            "type": "string",
+            "description": "Optional notes for the HR team if requiresFollowUp is true. Describes what additional steps are needed. Omit if requiresFollowUp is false."
+          }
+        },
+        "required": [
+          "emailCategory",
+          "responseSubject",
+          "responseBody",
+          "recipientEmail",
+          "actionTaken",
+          "requiresFollowUp"
+        ],
+        "title": "Outputs"
+      }
+    }
+  ]
+}

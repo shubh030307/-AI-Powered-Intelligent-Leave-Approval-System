@@ -1,0 +1,26 @@
+{
+  "docVersion": "1.0.0",
+  "resource": {
+    "name": "Email Sent",
+    "kind": "package",
+    "apiVersion": "orchestrator.uipath.com/v1",
+    "projectKey": "3e4a8774-0a7e-4654-b3ae-7ca0e0b00e38",
+    "isOverridable": true,
+    "dependencies": [],
+    "runtimeDependencies": [],
+    "files": [],
+    "folders": [
+      {
+        "fullyQualifiedName": "solution_folder"
+      }
+    ],
+    "spec": {
+      "fileName": null,
+      "fileReference": null,
+      "name": "Email Sent",
+      "description": null
+    },
+    "locks": [],
+    "key": "8cdfd34c-50ca-4602-ab52-828a6933cf97"
+  }
+}

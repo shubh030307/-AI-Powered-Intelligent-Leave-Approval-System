@@ -1,0 +1,26 @@
+{
+  "docVersion": "1.0.0",
+  "resource": {
+    "name": "Process Routing",
+    "kind": "package",
+    "apiVersion": "orchestrator.uipath.com/v1",
+    "projectKey": "cabcbe78-5d10-4604-83fa-1cfbb8a9d47a",
+    "isOverridable": true,
+    "dependencies": [],
+    "runtimeDependencies": [],
+    "files": [],
+    "folders": [
+      {
+        "fullyQualifiedName": "solution_folder"
+      }
+    ],
+    "spec": {
+      "fileName": null,
+      "fileReference": null,
+      "name": "Process Routing",
+      "description": null
+    },
+    "locks": [],
+    "key": "ec8e6ac9-e62f-43fc-a680-4b79a795bf34"
+  }
+}

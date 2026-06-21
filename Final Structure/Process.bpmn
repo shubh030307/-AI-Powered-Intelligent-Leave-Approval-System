@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:uipath="http://uipath.org/schema/bpmn" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="x-uipath-initial-diagram" targetNamespace="http://www.omg.org/spec/BPMN/20100524/MODEL" exporter="UiPath Studio Web (https://uipath.com)" exporterVersion="386a3155">
+  <bpmn:process id="Process_1" name="Process" isExecutable="false">
+    <bpmn:extensionElements>
+      <uipath:variables version="v1">
+        <uipath:inputOutput id="error2" name="Error" type="jsonSchema" elementId="Activity_s0AlRa"><![CDATA[{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"detail":{"type":"string"},"category":{"type":"string"},"status":{"type":"number"},"element":{"type":"string"}}}]]></uipath:inputOutput>
+        <uipath:inputOutput id="emailCategory" name="emailCategory" type="string" elementId="Activity_s0AlRa" />
+        <uipath:inputOutput id="responseSubject" name="responseSubject" type="string" elementId="Activity_s0AlRa" />
+        <uipath:inputOutput id="responseBody" name="responseBody" type="string" elementId="Activity_s0AlRa" />
+        <uipath:inputOutput id="recipientEmail" name="recipientEmail" type="string" elementId="Activity_s0AlRa" />
+        <uipath:inputOutput id="actionTaken" name="actionTaken" type="string" elementId="Activity_s0AlRa" />
+        <uipath:inputOutput id="requiresFollowUp" name="requiresFollowUp" type="boolean" elementId="Activity_s0AlRa" />
+        <uipath:inputOutput id="followUpNotes" name="followUpNotes" type="string" elementId="Activity_s0AlRa" />
+        <uipath:inputOutput id="error3" name="Error" type="jsonSchema" elementId="Activity_6SXo40"><![CDATA[{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"detail":{"type":"string"},"category":{"type":"string"},"status":{"type":"number"},"element":{"type":"string"}}}]]></uipath:inputOutput>
+        <uipath:inputOutput id="intent" name="intent" type="string" elementId="Activity_6SXo40" />
+        <uipath:inputOutput id="status" name="status" type="string" elementId="Activity_6SXo40" />
+        <uipath:inputOutput id="extractedData" name="extractedData" type="jsonSchema" elementId="Activity_6SXo40"><![CDATA[{"type":"object","description":"Key entities extracted from the email body. For LeaveRequest: leaveType, startDate, endDate, reason. For ExpenseQuery: expenseType, amount, currency, period. For HRPolicyQuery: policyName, topicKeywords. Always include only fields relevant to the detected intent.","additionalProperties":true,"$schema":"http://json-schema.org/draft-07/schema#"}]]></uipath:inputOutput>
+        <uipath:inputOutput id="responseSubject2" name="responseSubject" type="string" elementId="Activity_6SXo40" />
+        <uipath:inputOutput id="responseBody2" name="responseBody" type="string" elementId="Activity_6SXo40" />
+        <uipath:inputOutput id="recipientEmail2" name="recipientEmail" type="string" elementId="Activity_6SXo40" />
+        <uipath:inputOutput id="actionTaken2" name="actionTaken" type="string" elementId="Activity_6SXo40" />
+        <uipath:inputOutput id="requiresManualReview" name="requiresManualReview" type="boolean" elementId="Activity_6SXo40" />
+        <uipath:inputOutput id="manualReviewReason" name="manualReviewReason" type="string" elementId="Activity_6SXo40" />
+        <uipath:inputOutput id="errorMessage" name="errorMessage" type="string" elementId="Activity_6SXo40" />
+        <uipath:inputOutput id="error5" name="Error" type="jsonSchema" elementId="Activity_j9hopq"><![CDATA[{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"detail":{"type":"string"},"category":{"type":"string"},"status":{"type":"number"},"element":{"type":"string"}}}]]></uipath:inputOutput>
+        <uipath:inputOutput id="responseSubject3" name="responseSubject" type="string" elementId="Activity_j9hopq" />
+        <uipath:inputOutput id="responseBody3" name="responseBody" type="string" elementId="Activity_j9hopq" />
+        <uipath:inputOutput id="recipientEmail3" name="recipientEmail" type="string" elementId="Activity_j9hopq" />
+        <uipath:inputOutput id="intentAddressed" name="intentAddressed" type="string" elementId="Activity_j9hopq" />
+        <uipath:inputOutput id="responseReady" name="responseReady" type="boolean" elementId="Activity_j9hopq" />
+        <uipath:inputOutput id="qualityChecks" name="qualityChecks" type="jsonSchema" elementId="Activity_j9hopq"><![CDATA[{"type":"object","description":"Validation flags confirming the quality of the generated email.","properties":{"matchesIntent":{"type":"boolean","description":"True if the response content correctly matches the identified intent."},"noFabricatedData":{"type":"boolean","description":"True if the response contains only information sourced from retrievedData or extractedRequestDetails — no assumptions or invented facts."},"professionalTone":{"type":"boolean","description":"True if the tone of the email is polite, professional, and empathetic throughout."},"fullyAddressesQuery":{"type":"boolean","description":"True if the response completely addresses the employee's query with no unanswered aspects."}},"$schema":"http://json-schema.org/draft-07/schema#"}]]></uipath:inputOutput>
+        <uipath:inputOutput id="reviewNotes" name="reviewNotes" type="string" elementId="Activity_j9hopq" />
+        <uipath:inputOutput id="error6" name="Error" type="jsonSchema" elementId="Activity_9D3Lnx"><![CDATA[{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"detail":{"type":"string"},"category":{"type":"string"},"status":{"type":"number"},"element":{"type":"string"}}}]]></uipath:inputOutput>
+        <uipath:inputOutput id="error" name="Error" type="jsonSchema" elementId="Activity_zoEmLt"><![CDATA[{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"detail":{"type":"string"},"category":{"type":"string"},"status":{"type":"number"},"element":{"type":"string"}}}]]></uipath:inputOutput>
+        <uipath:inputOutput id="outEmailAddress" name="out_EmailAddress" type="string" elementId="Activity_zoEmLt" />
+        <uipath:inputOutput id="outEmailBody" name="out_EmailBody" type="string" elementId="Activity_zoEmLt" />
+        <uipath:inputOutput id="outEmailSubject" name="out_EmailSubject" type="string" elementId="Activity_zoEmLt" />
+        <uipath:inputOutput id="outSenderName" name="out_SenderName" type="string" elementId="Activity_zoEmLt" />
+        <uipath:inputOutput id="action" name="Action" type="string" elementId="Activity_vXCimQ" />
+        <uipath:inputOutput id="error4" name="Error" type="jsonSchema" elementId="Activity_vXCimQ"><![CDATA[{"type":"object","properties":{"code":{"type":"string"},"message":{"type":"string"},"detail":{"type":"string"},"category":{"type":"string"},"status":{"type":"number"},"element":{"type":"string"}}}]]></uipath:inputOutput>
+        <uipath:inputOutput id="responseMessage" name="ResponseMessage" type="string" elementId="Activity_vXCimQ" />
+        <uipath:inputOutput id="processedData" name="ProcessedData" type="string" elementId="Activity_vXCimQ" />
+        <uipath:inputOutput id="approvalStatus" name="ApprovalStatus" type="string" elementId="Activity_vXCimQ" />
+        <uipath:inputOutput id="extractedData2" name="ExtractedData" type="string" elementId="Activity_vXCimQ" />
+      </uipath:variables>
+      <uipath:bindings version="v1">
+        <uipath:binding id="bMtnAoWg2" name="folderPath" type="string" resource="process" resourceKey="Email Reception" propertyAttribute="folderPath" />
+        <uipath:binding id="b4lxpPzpK" name="name" type="string" default="Email Reception" resource="process" resourceKey="Email Reception" propertyAttribute="name" />
+        <uipath:binding id="bwycJhb47" name="folderPath" type="string" resource="process" resourceSubType="Agent" resourceKey="Intent Classification" propertyAttribute="folderPath" />
+        <uipath:binding id="b3M2LU9DC" name="name" type="string" default="Intent Classification" resource="process" resourceSubType="Agent" resourceKey="Intent Classification" propertyAttribute="name" />
+        <uipath:binding id="bD62MxKor" name="folderPath" type="string" resource="process" resourceSubType="Agent" resourceKey="Process Routing" propertyAttribute="folderPath" />
+        <uipath:binding id="bOker6qRn" name="name" type="string" default="Process Routing" resource="process" resourceSubType="Agent" resourceKey="Process Routing" propertyAttribute="name" />
+        <uipath:binding id="b5SxiFjQf" name="folderPath" type="string" resource="app" resourceKey="Process Execution" propertyAttribute="folderPath" />
+        <uipath:binding id="bshGKh8Qe" name="name" type="string" default="Process Execution" resource="app" resourceKey="Process Execution" propertyAttribute="name" />
+        <uipath:binding id="bRHPR5Kfe" name="folderPath" type="string" resource="process" resourceSubType="Agent" resourceKey="Email Response Generation" propertyAttribute="folderPath" />
+        <uipath:binding id="bqyrnk1QF" name="name" type="string" default="Email Response Generation" resource="process" resourceSubType="Agent" resourceKey="Email Response Generation" propertyAttribute="name" />
+        <uipath:binding id="b97l6gxsB" name="folderPath" type="string" resource="process" resourceKey="Email Sent" propertyAttribute="folderPath" />
+        <uipath:binding id="bkMrzwTvr" name="name" type="string" default="Email Sent" resource="process" resourceKey="Email Sent" propertyAttribute="name" />
+      </uipath:bindings>
+      <uipath:migrationVersion version="15" />
+    </bpmn:extensionElements>
+    <bpmn:startEvent id="Event_start" name="Start event">
+      <bpmn:extensionElements>
+        <uipath:entryPointId value="8125ea62-3cd5-4eb2-8517-981f11c563c8" />
+      </bpmn:extensionElements>
+      <bpmn:outgoing>edge_usqmSF</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Activity_zoEmLt" name="Get Email">
+      <bpmn:documentation>Fetch employee email from Gmail</bpmn:documentation>
+      <bpmn:extensionElements>
+        <uipath:activity version="v1">
+          <uipath:type value="Orchestrator.StartJob" version="v2" />
+          <uipath:context>
+            <uipath:input name="name" type="string" value="=bindings.b4lxpPzpK" />
+            <uipath:input name="folderPath" type="string" value="=bindings.bMtnAoWg2" />
+            <uipath:input name="_label" type="string" value="Email Reception" />
+          </uipath:context>
+          <uipath:output name="Error" type="jsonSchema" source="=Error" var="error" />
+          <uipath:output name="out_EmailAddress" type="string" source="=out_EmailAddress" var="outEmailAddress" />
+          <uipath:output name="out_EmailBody" type="string" source="=out_EmailBody" var="outEmailBody" />
+          <uipath:output name="out_EmailSubject" type="string" source="=out_EmailSubject" var="outEmailSubject" />
+          <uipath:output name="out_SenderName" type="string" source="=out_SenderName" var="outSenderName" />
+        </uipath:activity>
+      </bpmn:extensionElements>
+      <bpmn:incoming>edge_usqmSF</bpmn:incoming>
+      <bpmn:outgoing>edge_tFvXaC</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_s0AlRa" name="Classify Intent (AI)">
+      <bpmn:extensionElements>
+        <uipath:activity version="v1">
+          <uipath:type value="Orchestrator.StartAgentJob" version="v2" />
+          <uipath:context>
+            <uipath:input name="name" type="string" value="=bindings.b3M2LU9DC" />
+            <uipath:input name="folderPath" type="string" value="=bindings.bwycJhb47" />
+            <uipath:input name="_label" type="string" value="Intent Classification" />
+            <uipath:inputSchema type="jsonSchema"><![CDATA[{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{"senderName":{"type":"string"},"senderEmail":{"type":"string"},"employeeId":{"type":"string"},"department":{"type":"string"},"emailSubject":{"type":"string"},"emailBody":{"type":"string"},"attachments":{"type":"array"}},"required":[]}]]></uipath:inputSchema>
+          </uipath:context>
+          <uipath:input name="JobArguments" type="json" target="bodyField"><![CDATA[{"senderName":"=vars.outSenderName","senderEmail":"=vars.outEmailAddress","employeeId":null,"department":null,"emailSubject":"=vars.outEmailSubject","emailBody":"=vars.outEmailBody","attachments":null}]]></uipath:input>
+          <uipath:output name="Error" type="jsonSchema" source="=Error" var="error2" />
+          <uipath:output name="emailCategory" type="string" source="=emailCategory" var="emailCategory" />
+          <uipath:output name="responseSubject" type="string" source="=responseSubject" var="responseSubject" />
+          <uipath:output name="responseBody" type="string" source="=responseBody" var="responseBody" />
+          <uipath:output name="recipientEmail" type="string" source="=recipientEmail" var="recipientEmail" />
+          <uipath:output name="actionTaken" type="string" source="=actionTaken" var="actionTaken" />
+          <uipath:output name="requiresFollowUp" type="boolean" source="=requiresFollowUp" var="requiresFollowUp" />
+          <uipath:output name="followUpNotes" type="string" source="=followUpNotes" var="followUpNotes" />
+        </uipath:activity>
+        <uipath:retry maxRetryCount="1" retryBackoff="PT1S" retryAllErrors="true" retryBackoffType="Static" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>edge_tFvXaC</bpmn:incoming>
+      <bpmn:outgoing>edge_I5ye77</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_6SXo40" name="Process Routing (AI)">
+      <bpmn:extensionElements>
+        <uipath:activity version="v1">
+          <uipath:type value="Orchestrator.StartAgentJob" version="v2" />
+          <uipath:context>
+            <uipath:input name="name" type="string" value="=bindings.bOker6qRn" />
+            <uipath:input name="folderPath" type="string" value="=bindings.bD62MxKor" />
+            <uipath:input name="_label" type="string" value="Process Routing" />
+            <uipath:inputSchema type="jsonSchema"><![CDATA[{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{"senderName":{"type":"string"},"senderEmail":{"type":"string"},"employeeId":{"type":"string"},"department":{"type":"string"},"emailSubject":{"type":"string"},"emailBody":{"type":"string"},"dataAttachment":{"type":"file"},"supportingDocuments":{"type":"array"}},"required":[]}]]></uipath:inputSchema>
+          </uipath:context>
+          <uipath:input name="JobArguments" type="json" target="bodyField"><![CDATA[{"senderName":"=vars.outSenderName","senderEmail":"=vars.outEmailAddress","employeeId":null,"department":null,"emailSubject":"=vars.outEmailSubject","emailBody":"=vars.outEmailBody","dataAttachment":null,"supportingDocuments":null}]]></uipath:input>
+          <uipath:output name="Error" type="jsonSchema" source="=Error" var="error3" />
+          <uipath:output name="intent" type="string" source="=intent" var="intent" />
+          <uipath:output name="status" type="string" source="=status" var="status" />
+          <uipath:output name="extractedData" type="jsonSchema" source="=extractedData" var="extractedData" />
+          <uipath:output name="responseSubject" type="string" source="=responseSubject" var="responseSubject2" />
+          <uipath:output name="responseBody" type="string" source="=responseBody" var="responseBody2" />
+          <uipath:output name="recipientEmail" type="string" source="=recipientEmail" var="recipientEmail2" />
+          <uipath:output name="actionTaken" type="string" source="=actionTaken" var="actionTaken2" />
+          <uipath:output name="requiresManualReview" type="boolean" source="=requiresManualReview" var="requiresManualReview" />
+          <uipath:output name="manualReviewReason" type="string" source="=manualReviewReason" var="manualReviewReason" />
+          <uipath:output name="errorMessage" type="string" source="=errorMessage" var="errorMessage" />
+        </uipath:activity>
+      </bpmn:extensionElements>
+      <bpmn:incoming>edge_I5ye77</bpmn:incoming>
+      <bpmn:outgoing>edge_3GosVG</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Activity_vXCimQ" name="Aproval app">
+      <bpmn:extensionElements>
+        <uipath:activity version="v1">
+          <uipath:type value="Actions.HITL" version="v2" />
+          <uipath:context>
+            <uipath:input name="name" type="string" value="=bindings.bshGKh8Qe" />
+            <uipath:input name="folderPath" type="string" value="=bindings.b5SxiFjQf" />
+            <uipath:input name="_label" type="string" value="Process Execution" />
+            <uipath:input name="taskTitle" type="string" value="&#34;HR Request Approval&#34;" />
+            <uipath:input name="recipient" type="json" />
+            <uipath:input name="priority" type="string" />
+            <uipath:input name="labels" type="string" />
+            <uipath:input name="actionCatalogName" type="string" />
+            <uipath:input name="enableActionableNotifications" type="boolean" value="false" />
+            <uipath:input name="assignmentCriteria" type="string" />
+            <uipath:inputSchema type="jsonSchema"><![CDATA[{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{"EmployeeEmail":{"type":"string"},"EmployeeId":{"type":"string"},"Intent":{"type":"string"},"QueryText":{"type":"string"},"LeaveDate":{"type":"any"},"Reason":{"type":"string"},"ApprovalStatus":{"type":"string"},"ExtractedData":{"type":"string"}},"required":[]}]]></uipath:inputSchema>
+          </uipath:context>
+          <uipath:input name="HitlTaskArguments" type="json" target="bodyField"><![CDATA[{"EmployeeEmail":"=vars.recipientEmail","EmployeeId":null,"Intent":"=vars.intent","QueryText":"=vars.outEmailBody","LeaveDate":"","Reason":null,"ApprovalStatus":"=vars.approvalStatus","ExtractedData":null}]]></uipath:input>
+          <uipath:output name="Action" type="string" source="=Action" var="action" />
+          <uipath:output name="Error" type="jsonSchema" source="=Error" var="error4" />
+          <uipath:output name="ResponseMessage" type="string" source="=ResponseMessage" var="responseMessage" />
+          <uipath:output name="ProcessedData" type="string" source="=ProcessedData" var="processedData" />
+          <uipath:output name="ApprovalStatus" type="string" source="=ApprovalStatus" var="approvalStatus" />
+          <uipath:output name="ExtractedData" type="string" source="=ExtractedData" var="extractedData2" />
+        </uipath:activity>
+      </bpmn:extensionElements>
+      <bpmn:incoming>edge_3GosVG</bpmn:incoming>
+      <bpmn:outgoing>edge_Ka9l4k</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Activity_j9hopq" name="Email Response Generation">
+      <bpmn:extensionElements>
+        <uipath:activity version="v1">
+          <uipath:type value="Orchestrator.StartAgentJob" version="v2" />
+          <uipath:context>
+            <uipath:input name="name" type="string" value="=bindings.bqyrnk1QF" />
+            <uipath:input name="folderPath" type="string" value="=bindings.bRHPR5Kfe" />
+            <uipath:input name="_label" type="string" value="Email Response Generation" />
+            <uipath:inputSchema type="jsonSchema"><![CDATA[{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{"employeeName":{"type":"string"},"employeeEmail":{"type":"string"},"originalSubject":{"type":"string"},"intent":{"type":"string"},"requestStatus":{"type":"string"},"retrievedData":{"type":"object"},"extractedRequestDetails":{"type":"object"},"pendingReason":{"type":"string"},"additionalContext":{"type":"string"}},"required":[]}]]></uipath:inputSchema>
+          </uipath:context>
+          <uipath:input name="JobArguments" type="json" target="bodyField"><![CDATA[{"employeeName":"=vars.recipientEmail","employeeEmail":"=vars.recipientEmail","originalSubject":"=vars.outEmailSubject","intent":"=vars.emailCategory","requestStatus":"Processed","retrievedData":"=js:({ emailBody: vars.outEmailBody })","extractedRequestDetails":"=js:({ employeeName: vars.outSenderName, requestType: \"Leave\" })","pendingReason":null,"additionalContext":null}]]></uipath:input>
+          <uipath:output name="Error" type="jsonSchema" source="=Error" var="error5" />
+          <uipath:output name="responseSubject" type="string" source="=responseSubject" var="responseSubject3" />
+          <uipath:output name="responseBody" type="string" source="=responseBody" var="responseBody3" />
+          <uipath:output name="recipientEmail" type="string" source="=recipientEmail" var="recipientEmail3" />
+          <uipath:output name="intentAddressed" type="string" source="=intentAddressed" var="intentAddressed" />
+          <uipath:output name="responseReady" type="boolean" source="=responseReady" var="responseReady" />
+          <uipath:output name="qualityChecks" type="jsonSchema" source="=qualityChecks" var="qualityChecks" />
+          <uipath:output name="reviewNotes" type="string" source="=reviewNotes" var="reviewNotes" />
+        </uipath:activity>
+      </bpmn:extensionElements>
+      <bpmn:incoming>edge_Ka9l4k</bpmn:incoming>
+      <bpmn:outgoing>edge_9xk1RJ</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Activity_9D3Lnx" name="Email Sent">
+      <bpmn:extensionElements>
+        <uipath:activity version="v1">
+          <uipath:type value="Orchestrator.StartJob" version="v2" />
+          <uipath:context>
+            <uipath:input name="name" type="string" value="=bindings.bkMrzwTvr" />
+            <uipath:input name="folderPath" type="string" value="=bindings.b97l6gxsB" />
+            <uipath:input name="_label" type="string" value="Email Sent" />
+            <uipath:inputSchema type="jsonSchema"><![CDATA[{"$schema":"http://json-schema.org/draft-07/schema#","type":"object","properties":{"employee_email":{"type":"string"},"intent":{"type":"string"},"response_message":{"type":"string"}},"required":[]}]]></uipath:inputSchema>
+          </uipath:context>
+          <uipath:input name="JobArguments" type="json" target="bodyField"><![CDATA[{"employee_email":"=vars.recipientEmail","intent":"=vars.emailCategory","response_message":"=vars.responseMessage"}]]></uipath:input>
+          <uipath:output name="Error" type="jsonSchema" source="=Error" var="error6" />
+        </uipath:activity>
+      </bpmn:extensionElements>
+      <bpmn:incoming>edge_9xk1RJ</bpmn:incoming>
+      <bpmn:outgoing>edge_F1319E</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Event_61bZKW">
+      <bpmn:incoming>edge_F1319E</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="edge_usqmSF" sourceRef="Event_start" targetRef="Activity_zoEmLt" />
+    <bpmn:sequenceFlow id="edge_tFvXaC" sourceRef="Activity_zoEmLt" targetRef="Activity_s0AlRa" />
+    <bpmn:sequenceFlow id="edge_I5ye77" sourceRef="Activity_s0AlRa" targetRef="Activity_6SXo40" />
+    <bpmn:sequenceFlow id="edge_3GosVG" sourceRef="Activity_6SXo40" targetRef="Activity_vXCimQ" />
+    <bpmn:sequenceFlow id="edge_Ka9l4k" sourceRef="Activity_vXCimQ" targetRef="Activity_j9hopq" />
+    <bpmn:sequenceFlow id="edge_9xk1RJ" sourceRef="Activity_j9hopq" targetRef="Activity_9D3Lnx" />
+    <bpmn:sequenceFlow id="edge_F1319E" sourceRef="Activity_9D3Lnx" targetRef="Event_61bZKW" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_1">
+      <bpmndi:BPMNShape id="S_Event_start" bpmnElement="Event_start">
+        <dc:Bounds x="236" y="211.3333282470703" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="236" y="252.3333282470703" width="36" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Activity_zoEmLt" bpmnElement="Activity_zoEmLt">
+        <dc:Bounds x="352.33331298828125" y="189.3333282470703" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="352.33331298828125" y="274.3333282470703" width="100" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Activity_s0AlRa" bpmnElement="Activity_s0AlRa">
+        <dc:Bounds x="489.33331298828125" y="189.3333282470703" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="489.33331298828125" y="274.3333282470703" width="100" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Activity_6SXo40" bpmnElement="Activity_6SXo40">
+        <dc:Bounds x="653.7137890343504" y="189.3333282470703" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="653.7137890343504" y="274.3333282470703" width="100" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Activity_vXCimQ" bpmnElement="Activity_vXCimQ">
+        <dc:Bounds x="806.8185507764001" y="189.3333282470703" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="806.8185507764001" y="274.3333282470703" width="100" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Activity_j9hopq" bpmnElement="Activity_j9hopq">
+        <dc:Bounds x="977.1475982144304" y="189.3333282470703" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="977.1475982144304" y="274.3333282470703" width="100" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Activity_9D3Lnx" bpmnElement="Activity_9D3Lnx">
+        <dc:Bounds x="1116.8556933040509" y="189.3333282470703" width="100" height="80" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1116.8556933040509" y="274.3333282470703" width="100" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Event_61bZKW" bpmnElement="Event_61bZKW">
+        <dc:Bounds x="1252.2014074799345" y="211.3333282470703" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1252.2014074799345" y="252.3333282470703" width="36" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="BPMNEdge_edge_usqmSF" bpmnElement="edge_usqmSF">
+        <di:waypoint x="272" y="229.3333282470703" />
+        <di:waypoint x="352.33331298828125" y="229.3333282470703" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_edge_tFvXaC" bpmnElement="edge_tFvXaC">
+        <di:waypoint x="452.33331298828125" y="229.3333282470703" />
+        <di:waypoint x="489.33331298828125" y="229.3333282470703" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_edge_I5ye77" bpmnElement="edge_I5ye77">
+        <di:waypoint x="589.3333129882812" y="229.3333282470703" />
+        <di:waypoint x="653.7137890343504" y="229.3333282470703" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_edge_3GosVG" bpmnElement="edge_3GosVG">
+        <di:waypoint x="753.7137890343504" y="229.3333282470703" />
+        <di:waypoint x="806.8185507764001" y="229.3333282470703" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_edge_Ka9l4k" bpmnElement="edge_Ka9l4k">
+        <di:waypoint x="906.8185507764001" y="229.3333282470703" />
+        <di:waypoint x="977.1475982144304" y="229.3333282470703" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_edge_9xk1RJ" bpmnElement="edge_9xk1RJ">
+        <di:waypoint x="1077.1475982144304" y="229.3333282470703" />
+        <di:waypoint x="1116.8556933040509" y="229.3333282470703" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="BPMNEdge_edge_F1319E" bpmnElement="edge_F1319E">
+        <di:waypoint x="1216.8556933040509" y="229.3333282470703" />
+        <di:waypoint x="1252.2014074799345" y="229.3333282470703" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

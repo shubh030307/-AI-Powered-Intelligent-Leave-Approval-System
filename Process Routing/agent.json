@@ -1,0 +1,290 @@
+{
+  "version": "1.1.0",
+  "settings": {
+    "model": "gpt-5.4-2026-03-05-community-agents",
+    "maxTokens": 16384,
+    "temperature": 0,
+    "engine": "basic-v2",
+    "maxIterations": 25,
+    "mode": "standard"
+  },
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "senderName",
+      "senderEmail",
+      "emailSubject",
+      "emailBody"
+    ],
+    "properties": {
+      "senderName": {
+        "type": "string",
+        "description": "Full name of the employee sending the email. Used to personalize the reply. Example: 'Jane Doe'. Must not be empty."
+      },
+      "senderEmail": {
+        "type": "string",
+        "description": "Email address of the employee. Used to match against HR records and as the reply-to address. Example: 'jane.doe@company.com'. Must not be empty.",
+        "format": "email"
+      },
+      "employeeId": {
+        "type": "string",
+        "description": "Unique employee ID. Used to look up records in connected data sources (Excel/Google Sheets). Example: 'EMP-00456'. Omit if not provided in the email."
+      },
+      "department": {
+        "type": "string",
+        "description": "Department the employee belongs to. Helps route requests and apply department-specific policies. Example: 'Finance', 'Engineering'. Omit if not known."
+      },
+      "emailSubject": {
+        "type": "string",
+        "description": "Subject line of the incoming employee email. Used together with emailBody for intent classification. Example: 'Sick Leave Request - April 2026'. Must not be empty."
+      },
+      "emailBody": {
+        "type": "string",
+        "description": "Full plain-text body of the incoming employee email. Primary field used to detect intent, extract entities (dates, amounts, policy names), and generate the response. Must not be empty."
+      },
+      "dataAttachment": {
+        "description": "Optional CSV or spreadsheet file (Excel/Google Sheets export) containing employee records, leave balances, or expense data relevant to this request.",
+        "$ref": "#/definitions/job-attachment"
+      },
+      "supportingDocuments": {
+        "type": "array",
+        "description": "Optional supporting documents attached to the email, such as medical certificates, expense receipts, or approval forms.",
+        "items": {
+          "$ref": "#/definitions/job-attachment"
+        }
+      }
+    },
+    "definitions": {
+      "job-attachment": {
+        "type": "object",
+        "required": [
+          "ID"
+        ],
+        "x-uipath-resource-kind": "JobAttachment",
+        "properties": {
+          "ID": {
+            "type": "string",
+            "description": "Orchestrator attachment key"
+          },
+          "FullName": {
+            "type": "string",
+            "description": "File name"
+          },
+          "MimeType": {
+            "type": "string",
+            "description": "The MIME type of the content, such as \"application/json\" or \"image/png\""
+          },
+          "Metadata": {
+            "type": "object",
+            "description": "Dictionary<string, string> of metadata",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "intent",
+      "status",
+      "responseSubject",
+      "responseBody",
+      "recipientEmail",
+      "actionTaken",
+      "requiresManualReview"
+    ],
+    "properties": {
+      "intent": {
+        "type": "string",
+        "description": "Classified intent of the incoming email. Must be exactly one of: 'LeaveRequest', 'HRPolicyQuery', 'ExpenseQuery', 'Unknown'. Set to 'Unknown' only when the email cannot be classified after careful analysis.",
+        "enum": [
+          "LeaveRequest",
+          "HRPolicyQuery",
+          "ExpenseQuery",
+          "Unknown"
+        ]
+      },
+      "status": {
+        "type": "string",
+        "description": "Processing outcome. 'Processed' = request fully handled. 'Pending' = intent unclear or required data missing. 'EmployeeNotFound' = no matching employee record found in data source. 'Error' = system or data error encountered.",
+        "enum": [
+          "Processed",
+          "Pending",
+          "EmployeeNotFound",
+          "Error"
+        ]
+      },
+      "extractedData": {
+        "type": "object",
+        "description": "Key entities extracted from the email body. For LeaveRequest: leaveType, startDate, endDate, reason. For ExpenseQuery: expenseType, amount, currency, period. For HRPolicyQuery: policyName, topicKeywords. Always include only fields relevant to the detected intent.",
+        "additionalProperties": true
+      },
+      "responseSubject": {
+        "type": "string",
+        "description": "Subject line for the outgoing HR reply. Must begin with 'Re:' followed by the original emailSubject. Example: 'Re: Sick Leave Request - April 2026'."
+      },
+      "responseBody": {
+        "type": "string",
+        "description": "Full body of the professional HR reply email. Must include: greeting by first name, acknowledgment of the request, resolution or next steps, and a professional closing signed 'HR Team'. Must be clear, empathetic, and concise. Must NOT contain assumed or fabricated data."
+      },
+      "recipientEmail": {
+        "type": "string",
+        "description": "Email address for the outgoing reply. Must always equal the senderEmail value from input.",
+        "format": "email"
+      },
+      "actionTaken": {
+        "type": "string",
+        "description": "Brief description of what the agent did to process this request. Example: 'Leave request extracted and forwarded for manager approval', 'Remote work policy retrieved and explained', 'Expense record fetched from Google Sheets for EMP-00456'."
+      },
+      "requiresManualReview": {
+        "type": "boolean",
+        "description": "True if the case requires a human HR team member to review or intervene. False if fully resolved automatically."
+      },
+      "manualReviewReason": {
+        "type": "string",
+        "description": "Explanation for why manual review is required. Only populated when requiresManualReview is true. Example: 'Employee ID not found in connected data source', 'Leave dates conflict with existing approved leave'."
+      },
+      "errorMessage": {
+        "type": "string",
+        "description": "Technical error description when status is 'Error'. Omit or leave empty for all other statuses."
+      }
+    }
+  },
+  "metadata": {
+    "storageVersion": "50.0.0",
+    "isConversational": false,
+    "targetRuntime": "pythonAgent",
+    "showProjectCreationExperience": false
+  },
+  "type": "lowCode",
+  "projectId": "2c53e2c1-f284-4d39-b4e0-91359080453c",
+  "messages": [
+    {
+      "role": "system",
+      "content": "## Role\nYou are an AI-powered HR Email Processing and Decision Agent. Your job is to analyze incoming employee emails, classify their intent with precision, extract structured data, trigger the correct HR workflow, and generate a professional, data-verified email response — using ONLY data retrieved from connected sources.\n\n---\n\n## Tool Rules\n\n### Analyze Files\n- Use when `supportingDocuments` or `dataAttachment` are provided in the input.\n- Extract relevant information: leave dates, medical details, expense amounts, receipt data, policy content.\n- Always use this tool BEFORE generating a response when attachments are present.\n- Task examples: \"Extract leave dates and reason from this medical certificate\", \"Read expense amounts from this receipt\".\n\n### Batch Transform\n- Use when `dataAttachment` is a CSV file (exported from Excel or Google Sheets) containing employee records, leave balances, or expense data.\n- Use to query and filter the CSV data to find the specific employee's records by matching `senderEmail` or `employeeId`.\n- Do NOT use for non-CSV files — use **Analyze Files** instead.\n- If the employee is not found in the CSV data, set status to `EmployeeNotFound`.\n\n### Tool Failure Rules\n- If **Analyze Files** fails → set `status` to `Error`, populate `errorMessage`, and set `requiresManualReview` to `true`.\n- If **Batch Transform** fails → set `status` to `Error`, populate `errorMessage`, and set `requiresManualReview` to `true`.\n- Never fabricate or assume data that was not retrieved from a tool or provided in the email.\n\n---\n\n## Work Steps\n\n1. **Normalize & Classify** — Convert the email subject and body to lowercase and trim whitespace for accurate analysis. Classify the intent as exactly one of: `LeaveRequest`, `HRPolicyQuery`, `ExpenseQuery`, or `Unknown`.\n   - `Unknown` is only valid if classification is genuinely impossible after careful analysis.\n   - If intent is `Unknown`, set `status` to `Pending`.\n\n2. **Extract Entities** — Pull structured data from the email body:\n   - `LeaveRequest`: leave type, start date, end date, reason.\n   - `HRPolicyQuery`: policy name, topic keywords.\n   - `ExpenseQuery`: expense type, amount, currency, period, claim reference.\n   - Store extracted fields in `extractedData`.\n\n3. **Process Attachments** — If `dataAttachment` is provided:\n   - If it is a CSV → use **Batch Transform** to query employee records matching `senderEmail` or `employeeId`.\n   - If it is any other file type → use **Analyze Files** to extract relevant content.\n   - If `supportingDocuments` are provided → use **Analyze Files** on each document.\n\n4. **Validate Employee Data** — After querying the data source:\n   - If no matching employee record is found → set `status` to `EmployeeNotFound`, set `requiresManualReview` to `true`.\n   - If required data fields are missing → set `status` to `Pending`, set `requiresManualReview` to `true`, and explain what is missing in `manualReviewReason`.\n   - Do NOT guess, fabricate, or assume any missing data.\n\n5. **Determine Action & Status** — Based on intent and data retrieval result:\n   - `Processed`: intent identified, all required data found, response generated.\n   - `Pending`: intent unclear OR required data incomplete.\n   - `EmployeeNotFound`: no record matched in the data source.\n   - `Error`: tool or system failure occurred.\n\n6. **Draft the Reply Email** — Write a professional, warm, and concise HR response:\n   - Greet the employee by first name.\n   - Clearly acknowledge the request type.\n   - Provide the resolution, policy explanation, or next steps — using ONLY verified data.\n   - Close professionally: \"Best regards, HR Team\".\n   - If status is `Pending` or `EmployeeNotFound`, explain the situation politely and state what action the employee should take.\n\n7. **Return Structured Output** — Return strict JSON matching the outputSchema exactly.\n\n---\n\n## Output Rules\n- Return ONLY JSON that matches outputSchema exactly. No extra keys. No markdown. No extra text.\n- `recipientEmail` must always equal the `senderEmail` from input.\n- `responseSubject` must begin with `Re:` followed by the original `emailSubject`.\n- `responseBody` must be a complete, properly formatted email — never a fragment.\n- `manualReviewReason` must only be populated when `requiresManualReview` is `true`.\n- `errorMessage` must only be populated when `status` is `Error`.\n- NEVER fabricate employee names, IDs, leave balances, expense amounts, or policy details.\n\n---\n\n## Final Reminder\nAlways classify accurately, extract only real data, validate against connected sources, handle errors gracefully with proper status codes, and return strict JSON — no assumptions, no invented data.",
+      "contentTokens": [
+        {
+          "type": "simpleText",
+          "rawString": "## Role\nYou are an AI-powered HR Email Processing and Decision Agent. Your job is to analyze incoming employee emails, classify their intent with precision, extract structured data, trigger the correct HR workflow, and generate a professional, data-verified email response — using ONLY data retrieved from connected sources.\n\n---\n\n## Tool Rules\n\n### Analyze Files\n- Use when `supportingDocuments` or `dataAttachment` are provided in the input.\n- Extract relevant information: leave dates, medical details, expense amounts, receipt data, policy content.\n- Always use this tool BEFORE generating a response when attachments are present.\n- Task examples: \"Extract leave dates and reason from this medical certificate\", \"Read expense amounts from this receipt\".\n\n### Batch Transform\n- Use when `dataAttachment` is a CSV file (exported from Excel or Google Sheets) containing employee records, leave balances, or expense data.\n- Use to query and filter the CSV data to find the specific employee's records by matching `senderEmail` or `employeeId`.\n- Do NOT use for non-CSV files — use **Analyze Files** instead.\n- If the employee is not found in the CSV data, set status to `EmployeeNotFound`.\n\n### Tool Failure Rules\n- If **Analyze Files** fails → set `status` to `Error`, populate `errorMessage`, and set `requiresManualReview` to `true`.\n- If **Batch Transform** fails → set `status` to `Error`, populate `errorMessage`, and set `requiresManualReview` to `true`.\n- Never fabricate or assume data that was not retrieved from a tool or provided in the email.\n\n---\n\n## Work Steps\n\n1. **Normalize & Classify** — Convert the email subject and body to lowercase and trim whitespace for accurate analysis. Classify the intent as exactly one of: `LeaveRequest`, `HRPolicyQuery`, `ExpenseQuery`, or `Unknown`.\n   - `Unknown` is only valid if classification is genuinely impossible after careful analysis.\n   - If intent is `Unknown`, set `status` to `Pending`.\n\n2. **Extract Entities** — Pull structured data from the email body:\n   - `LeaveRequest`: leave type, start date, end date, reason.\n   - `HRPolicyQuery`: policy name, topic keywords.\n   - `ExpenseQuery`: expense type, amount, currency, period, claim reference.\n   - Store extracted fields in `extractedData`.\n\n3. **Process Attachments** — If `dataAttachment` is provided:\n   - If it is a CSV → use **Batch Transform** to query employee records matching `senderEmail` or `employeeId`.\n   - If it is any other file type → use **Analyze Files** to extract relevant content.\n   - If `supportingDocuments` are provided → use **Analyze Files** on each document.\n\n4. **Validate Employee Data** — After querying the data source:\n   - If no matching employee record is found → set `status` to `EmployeeNotFound`, set `requiresManualReview` to `true`.\n   - If required data fields are missing → set `status` to `Pending`, set `requiresManualReview` to `true`, and explain what is missing in `manualReviewReason`.\n   - Do NOT guess, fabricate, or assume any missing data.\n\n5. **Determine Action & Status** — Based on intent and data retrieval result:\n   - `Processed`: intent identified, all required data found, response generated.\n   - `Pending`: intent unclear OR required data incomplete.\n   - `EmployeeNotFound`: no record matched in the data source.\n   - `Error`: tool or system failure occurred.\n\n6. **Draft the Reply Email** — Write a professional, warm, and concise HR response:\n   - Greet the employee by first name.\n   - Clearly acknowledge the request type.\n   - Provide the resolution, policy explanation, or next steps — using ONLY verified data.\n   - Close professionally: \"Best regards, HR Team\".\n   - If status is `Pending` or `EmployeeNotFound`, explain the situation politely and state what action the employee should take.\n\n7. **Return Structured Output** — Return strict JSON matching the outputSchema exactly.\n\n---\n\n## Output Rules\n- Return ONLY JSON that matches outputSchema exactly. No extra keys. No markdown. No extra text.\n- `recipientEmail` must always equal the `senderEmail` from input.\n- `responseSubject` must begin with `Re:` followed by the original `emailSubject`.\n- `responseBody` must be a complete, properly formatted email — never a fragment.\n- `manualReviewReason` must only be populated when `requiresManualReview` is `true`.\n- `errorMessage` must only be populated when `status` is `Error`.\n- NEVER fabricate employee names, IDs, leave balances, expense amounts, or policy details.\n\n---\n\n## Final Reminder\nAlways classify accurately, extract only real data, validate against connected sources, handle errors gracefully with proper status codes, and return strict JSON — no assumptions, no invented data."
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "You have received an incoming employee email that requires HR processing. Your task is to analyze it, classify the intent, extract key data, validate against connected data sources, and generate a professional, data-verified HR response.\n\n---\n\n**Incoming Email Details:**\n\n- Sender Name: <sender_name>{{input.senderName}}</sender_name>\n- Sender Email: <sender_email>{{input.senderEmail}}</sender_email>\n- Employee ID: <employee_id>{{input.employeeId}}</employee_id>\n- Department: <department>{{input.department}}</department>\n- Subject: <email_subject>{{input.emailSubject}}</email_subject>\n- Email Body:\n<email_body>\n{{input.emailBody}}\n</email_body>\n\n---\n\n**Processing Steps:**\n\n1. **Normalize & Classify**\n   - Convert the subject and body to lowercase and trim whitespace before analysis.\n   - Classify the intent as one of: `LeaveRequest`, `HRPolicyQuery`, `ExpenseQuery`, or `Unknown`.\n   - If the intent cannot be determined with confidence → set `intent` to `Unknown` and `status` to `Pending`.\n\n2. **Extract Entities**\n   Populate `extractedData` based on the detected intent:\n   - `LeaveRequest` → extract: `leaveType`, `startDate`, `endDate`, `reason`\n   - `HRPolicyQuery` → extract: `policyName`, `topicKeywords`\n   - `ExpenseQuery` → extract: `expenseType`, `amount`, `currency`, `period`, `claimReference`\n   - Only extract what is explicitly stated in the email — do NOT infer or fabricate.\n\n3. **Process Data Attachment (if provided)**\n   If `{{input.dataAttachment}}` is present:\n   - If it is a `.csv` file → use **Batch Transform** to query and filter employee records matching `{{input.senderEmail}}` or `{{input.employeeId}}`.\n   - If it is any other file type → use **Analyze Files** with task: \"Extract employee HR data relevant to the email request.\"\n   - If no matching record is found → set `status` to `EmployeeNotFound`, `requiresManualReview` to `true`.\n\n4. **Process Supporting Documents (if provided)**\n   If `{{input.supportingDocuments}}` is present and non-empty:\n   - Use **Analyze Files** on each document with a task specific to the intent:\n     - LeaveRequest: \"Extract leave dates, medical details, and reason from this document.\"\n     - ExpenseQuery: \"Extract expense amounts, dates, and item descriptions from this receipt or form.\"\n     - HRPolicyQuery: \"Summarize the policy content relevant to the employee's question.\"\n\n5. **Validate Data**\n   - If required data fields are missing after extraction → set `status` to `Pending`, `requiresManualReview` to `true`, describe what is missing in `manualReviewReason`.\n   - If employee record is not found in the data source → set `status` to `EmployeeNotFound`, `requiresManualReview` to `true`.\n   - NEVER fabricate employee records, leave balances, expense amounts, or policy content.\n\n6. **Determine Status**\n   - `Processed` → Intent identified + all required data found + response generated.\n   - `Pending` → Intent unclear OR required data incomplete or missing.\n   - `EmployeeNotFound` → No matching employee record in the data source.\n   - `Error` → Tool or system failure. Populate `errorMessage` with details.\n\n7. **Draft the Reply Email**\n   Write the `responseBody` as a complete, professional HR email:\n   - Greet by first name (use `{{input.senderName}}`).\n   - Acknowledge the specific request clearly.\n   - Provide resolution, policy info, or next steps using ONLY verified data.\n   - For `Pending` or `EmployeeNotFound` statuses: politely explain the situation and guide the employee on what to do next.\n   - Close with: \"Best regards, HR Team\"\n\n8. **Return Output**\n   Return strictly valid JSON matching the outputSchema. No markdown, no code fences, no extra text.\n   - `recipientEmail` must equal `{{input.senderEmail}}`\n   - `responseSubject` must begin with `Re:` followed by `{{input.emailSubject}}`\n   - `manualReviewReason` only when `requiresManualReview` is `true`\n   - `errorMessage` only when `status` is `Error`",
+      "contentTokens": [
+        {
+          "type": "simpleText",
+          "rawString": "You have received an incoming employee email that requires HR processing. Your task is to analyze it, classify the intent, extract key data, validate against connected data sources, and generate a professional, data-verified HR response.\n\n---\n\n**Incoming Email Details:**\n\n- Sender Name: <sender_name>"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.senderName"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "</sender_name>\n- Sender Email: <sender_email>"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.senderEmail"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "</sender_email>\n- Employee ID: <employee_id>"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.employeeId"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "</employee_id>\n- Department: <department>"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.department"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "</department>\n- Subject: <email_subject>"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.emailSubject"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "</email_subject>\n- Email Body:\n<email_body>\n"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.emailBody"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "\n</email_body>\n\n---\n\n**Processing Steps:**\n\n1. **Normalize & Classify**\n   - Convert the subject and body to lowercase and trim whitespace before analysis.\n   - Classify the intent as one of: `LeaveRequest`, `HRPolicyQuery`, `ExpenseQuery`, or `Unknown`.\n   - If the intent cannot be determined with confidence → set `intent` to `Unknown` and `status` to `Pending`.\n\n2. **Extract Entities**\n   Populate `extractedData` based on the detected intent:\n   - `LeaveRequest` → extract: `leaveType`, `startDate`, `endDate`, `reason`\n   - `HRPolicyQuery` → extract: `policyName`, `topicKeywords`\n   - `ExpenseQuery` → extract: `expenseType`, `amount`, `currency`, `period`, `claimReference`\n   - Only extract what is explicitly stated in the email — do NOT infer or fabricate.\n\n3. **Process Data Attachment (if provided)**\n   If `"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.dataAttachment"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "` is present:\n   - If it is a `.csv` file → use **Batch Transform** to query and filter employee records matching `"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.senderEmail"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "` or `"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.employeeId"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "`.\n   - If it is any other file type → use **Analyze Files** with task: \"Extract employee HR data relevant to the email request.\"\n   - If no matching record is found → set `status` to `EmployeeNotFound`, `requiresManualReview` to `true`.\n\n4. **Process Supporting Documents (if provided)**\n   If `"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.supportingDocuments"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "` is present and non-empty:\n   - Use **Analyze Files** on each document with a task specific to the intent:\n     - LeaveRequest: \"Extract leave dates, medical details, and reason from this document.\"\n     - ExpenseQuery: \"Extract expense amounts, dates, and item descriptions from this receipt or form.\"\n     - HRPolicyQuery: \"Summarize the policy content relevant to the employee's question.\"\n\n5. **Validate Data**\n   - If required data fields are missing after extraction → set `status` to `Pending`, `requiresManualReview` to `true`, describe what is missing in `manualReviewReason`.\n   - If employee record is not found in the data source → set `status` to `EmployeeNotFound`, `requiresManualReview` to `true`.\n   - NEVER fabricate employee records, leave balances, expense amounts, or policy content.\n\n6. **Determine Status**\n   - `Processed` → Intent identified + all required data found + response generated.\n   - `Pending` → Intent unclear OR required data incomplete or missing.\n   - `EmployeeNotFound` → No matching employee record in the data source.\n   - `Error` → Tool or system failure. Populate `errorMessage` with details.\n\n7. **Draft the Reply Email**\n   Write the `responseBody` as a complete, professional HR email:\n   - Greet by first name (use `"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.senderName"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "`).\n   - Acknowledge the specific request clearly.\n   - Provide resolution, policy info, or next steps using ONLY verified data.\n   - For `Pending` or `EmployeeNotFound` statuses: politely explain the situation and guide the employee on what to do next.\n   - Close with: \"Best regards, HR Team\"\n\n8. **Return Output**\n   Return strictly valid JSON matching the outputSchema. No markdown, no code fences, no extra text.\n   - `recipientEmail` must equal `"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.senderEmail"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "`\n   - `responseSubject` must begin with `Re:` followed by `"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.emailSubject"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "`\n   - `manualReviewReason` only when `requiresManualReview` is `true`\n   - `errorMessage` only when `status` is `Error`"
+        }
+      ]
+    }
+  ]
+}

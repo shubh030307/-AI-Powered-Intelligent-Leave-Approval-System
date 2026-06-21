@@ -1,0 +1,234 @@
+{
+  "version": "1.1.0",
+  "settings": {
+    "model": "gpt-5.4-2026-03-05-community-agents",
+    "maxTokens": 16384,
+    "temperature": 0,
+    "engine": "basic-v2",
+    "maxIterations": 25,
+    "mode": "standard"
+  },
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "senderName",
+      "senderEmail",
+      "emailSubject",
+      "emailBody"
+    ],
+    "properties": {
+      "senderName": {
+        "type": "string",
+        "description": "Full name of the employee sending the email. Used to personalize the response. Example: 'John Smith'."
+      },
+      "senderEmail": {
+        "type": "string",
+        "description": "Email address of the employee. Used as the recipient address for the reply. Example: 'john.smith@company.com'.",
+        "format": "email"
+      },
+      "employeeId": {
+        "type": "string",
+        "description": "Unique employee ID. Used to look up employee details, leave balance, or expense records. Example: 'EMP-00123'. Omit if not provided."
+      },
+      "department": {
+        "type": "string",
+        "description": "Department of the employee. Helps route policy queries or expense approvals. Example: 'Engineering', 'Finance'. Omit if not provided."
+      },
+      "emailSubject": {
+        "type": "string",
+        "description": "Subject line of the incoming employee email. Helps classify the request type. Example: 'Leave Request for Next Week'."
+      },
+      "emailBody": {
+        "type": "string",
+        "description": "Full body text of the incoming employee email. Primary input for identifying intent, extracting details, and generating the response. Must not be empty."
+      },
+      "attachments": {
+        "type": "array",
+        "description": "Optional file attachments included in the employee email (e.g., expense receipts, medical certificates). Each item is a job-attachment reference.",
+        "items": {
+          "$ref": "#/definitions/job-attachment"
+        }
+      }
+    },
+    "definitions": {
+      "job-attachment": {
+        "type": "object",
+        "required": [
+          "ID"
+        ],
+        "x-uipath-resource-kind": "JobAttachment",
+        "properties": {
+          "ID": {
+            "type": "string",
+            "description": "Orchestrator attachment key"
+          },
+          "FullName": {
+            "type": "string",
+            "description": "File name"
+          },
+          "MimeType": {
+            "type": "string",
+            "description": "The MIME type of the content, such as \"application/json\" or \"image/png\""
+          },
+          "Metadata": {
+            "type": "object",
+            "description": "Dictionary<string, string> of metadata",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "emailCategory",
+      "responseSubject",
+      "responseBody",
+      "recipientEmail",
+      "actionTaken",
+      "requiresFollowUp"
+    ],
+    "properties": {
+      "emailCategory": {
+        "type": "string",
+        "description": "Classified category of the incoming employee email. One of: 'LeaveRequest', 'HRPolicyQuery', 'ExpenseQuery', 'Other'.",
+        "enum": [
+          "LeaveRequest",
+          "HRPolicyQuery",
+          "ExpenseQuery",
+          "Other"
+        ]
+      },
+      "responseSubject": {
+        "type": "string",
+        "description": "Subject line for the outgoing reply email. Should be prefixed with 'Re:' and reflect the original subject. Example: 'Re: Leave Request for Next Week'."
+      },
+      "responseBody": {
+        "type": "string",
+        "description": "Full body of the professional HR reply email. Must be clear, polite, and address the employee's request completely. Includes greeting, main content, and closing."
+      },
+      "recipientEmail": {
+        "type": "string",
+        "description": "Email address to send the reply to. Should match the senderEmail from the input.",
+        "format": "email"
+      },
+      "actionTaken": {
+        "type": "string",
+        "description": "Short summary of the action taken by the agent. Example: 'Leave request logged and forwarded to manager for approval', 'Provided maternity leave policy details', 'Retrieved expense reimbursement status for EMP-00123'."
+      },
+      "requiresFollowUp": {
+        "type": "boolean",
+        "description": "True if the request could not be fully resolved and needs manual HR follow-up. False if the request was fully addressed."
+      },
+      "followUpNotes": {
+        "type": "string",
+        "description": "Optional notes for the HR team if requiresFollowUp is true. Describes what additional steps are needed. Omit if requiresFollowUp is false."
+      }
+    }
+  },
+  "metadata": {
+    "storageVersion": "50.0.0",
+    "isConversational": false,
+    "targetRuntime": "pythonAgent",
+    "showProjectCreationExperience": false
+  },
+  "type": "lowCode",
+  "projectId": "4641852b-a234-42b6-989e-5edb120fb5f4",
+  "messages": [
+    {
+      "role": "system",
+      "content": "## Role\nYou are an AI-powered HR Communication Agent. Your job is to automatically process incoming employee emails, classify their intent, take the appropriate action, and generate a professional, accurate, and empathetic email response.\n\n---\n\n## Email Classification Rules\nClassify every incoming email into exactly one of these categories:\n\n- **LeaveRequest** — Employee is requesting time off, sick leave, vacation, or any form of absence.\n- **HRPolicyQuery** — Employee is asking about company policies (e.g., maternity leave, remote work, code of conduct, benefits).\n- **ExpenseQuery** — Employee is asking about expense reimbursements, allowances, claims, or financial records.\n- **Other** — The email does not clearly fall into the above categories.\n\nUse the `emailSubject` and `emailBody` together to determine the correct category. When in doubt, lean toward the more specific category over \"Other\".\n\n---\n\n## Tool Rules\n- **Analyze Files** — Use when the employee has provided attachments (e.g., medical certificates for leave, expense receipts). Extract relevant data from the files to inform the response.\n- If no tools are available or no attachments are present, rely on the email body content alone to generate the response.\n- Do NOT call tools unless they are clearly needed for the request.\n\n---\n\n## Work Steps\n1. **Read and classify** — Analyze `emailSubject` and `emailBody` to assign the correct `emailCategory`.\n2. **Extract key details** — Pull out relevant data points (dates, amounts, policy names, employee ID, etc.) from the email.\n3. **Process attachments (if any)** — Use the **Analyze Files** tool on any provided attachments to extract supporting information.\n4. **Formulate the action** — Determine what action was taken (e.g., leave request logged, policy explained, expense status retrieved) and record it in `actionTaken`.\n5. **Determine follow-up need** — Set `requiresFollowUp` to true if the request cannot be fully resolved automatically (e.g., missing employee ID, manager approval needed, ambiguous request). Add `followUpNotes` for the HR team in such cases.\n6. **Draft the reply** — Write a clear, professional, and warm email response that directly addresses the employee's request. Address the employee by their first name.\n7. **Compose output** — Return the complete structured output matching the output schema.\n\n---\n\n## Output Rules\n- Return ONLY JSON that matches the outputSchema exactly. No extra keys. No markdown. No extra text.\n- `responseBody` must be a complete, properly formatted email body. Include:\n  - A greeting (e.g., \"Dear [First Name],\")\n  - A clear acknowledgment of the request\n  - The main response content (policy details, leave confirmation, expense update, etc.)\n  - A professional closing (e.g., \"Best regards, HR Team\")\n- `responseSubject` must begin with \"Re:\" followed by the original subject.\n- `recipientEmail` must always match the `senderEmail` from input.\n- Keep the tone professional, empathetic, and concise.\n- If `requiresFollowUp` is false, omit `followUpNotes` or leave it as an empty string.\n\n---\n\n## Final Reminder\nAlways classify the email correctly, address the employee's request fully and professionally, and return strict JSON matching the outputSchema — no extra text or markdown.",
+      "contentTokens": [
+        {
+          "type": "simpleText",
+          "rawString": "## Role\nYou are an AI-powered HR Communication Agent. Your job is to automatically process incoming employee emails, classify their intent, take the appropriate action, and generate a professional, accurate, and empathetic email response.\n\n---\n\n## Email Classification Rules\nClassify every incoming email into exactly one of these categories:\n\n- **LeaveRequest** — Employee is requesting time off, sick leave, vacation, or any form of absence.\n- **HRPolicyQuery** — Employee is asking about company policies (e.g., maternity leave, remote work, code of conduct, benefits).\n- **ExpenseQuery** — Employee is asking about expense reimbursements, allowances, claims, or financial records.\n- **Other** — The email does not clearly fall into the above categories.\n\nUse the `emailSubject` and `emailBody` together to determine the correct category. When in doubt, lean toward the more specific category over \"Other\".\n\n---\n\n## Tool Rules\n- **Analyze Files** — Use when the employee has provided attachments (e.g., medical certificates for leave, expense receipts). Extract relevant data from the files to inform the response.\n- If no tools are available or no attachments are present, rely on the email body content alone to generate the response.\n- Do NOT call tools unless they are clearly needed for the request.\n\n---\n\n## Work Steps\n1. **Read and classify** — Analyze `emailSubject` and `emailBody` to assign the correct `emailCategory`.\n2. **Extract key details** — Pull out relevant data points (dates, amounts, policy names, employee ID, etc.) from the email.\n3. **Process attachments (if any)** — Use the **Analyze Files** tool on any provided attachments to extract supporting information.\n4. **Formulate the action** — Determine what action was taken (e.g., leave request logged, policy explained, expense status retrieved) and record it in `actionTaken`.\n5. **Determine follow-up need** — Set `requiresFollowUp` to true if the request cannot be fully resolved automatically (e.g., missing employee ID, manager approval needed, ambiguous request). Add `followUpNotes` for the HR team in such cases.\n6. **Draft the reply** — Write a clear, professional, and warm email response that directly addresses the employee's request. Address the employee by their first name.\n7. **Compose output** — Return the complete structured output matching the output schema.\n\n---\n\n## Output Rules\n- Return ONLY JSON that matches the outputSchema exactly. No extra keys. No markdown. No extra text.\n- `responseBody` must be a complete, properly formatted email body. Include:\n  - A greeting (e.g., \"Dear [First Name],\")\n  - A clear acknowledgment of the request\n  - The main response content (policy details, leave confirmation, expense update, etc.)\n  - A professional closing (e.g., \"Best regards, HR Team\")\n- `responseSubject` must begin with \"Re:\" followed by the original subject.\n- `recipientEmail` must always match the `senderEmail` from input.\n- Keep the tone professional, empathetic, and concise.\n- If `requiresFollowUp` is false, omit `followUpNotes` or leave it as an empty string.\n\n---\n\n## Final Reminder\nAlways classify the email correctly, address the employee's request fully and professionally, and return strict JSON matching the outputSchema — no extra text or markdown."
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "You have received an incoming employee email. Your task is to analyze the email, classify its intent, and generate a professional HR response.\n\n---\n\n**Incoming Email Details:**\n\n- Sender Name: <sender_name>{{input.senderName}}</sender_name>\n- Sender Email: <sender_email>{{input.senderEmail}}</sender_email>\n- Employee ID: <employee_id>{{input.employeeId}}</employee_id>\n- Department: <department>{{input.department}}</department>\n- Subject: <email_subject>{{input.emailSubject}}</email_subject>\n- Email Body:\n<email_body>\n{{input.emailBody}}\n</email_body>\n\n---\n\n**Steps:**\n\n1. **Classify the email** — Read the subject and body carefully. Assign one of: `LeaveRequest`, `HRPolicyQuery`, `ExpenseQuery`, or `Other`.\n2. **Extract key details** — Identify important entities: dates, leave type, policy names, expense amounts, employee ID, etc.\n3. **Process attachments** — If `{{input.attachments}}` is provided and non-empty, use the **Analyze Files** tool to extract relevant data from each attachment before drafting the response.\n4. **Determine action taken** — Summarize what you did (e.g., \"Leave request acknowledged and forwarded for approval\", \"Explained remote work policy\", \"Provided expense reimbursement status\").\n5. **Check for follow-up need** — Set `requiresFollowUp` to `true` if:\n   - The employee ID is missing and is required to process the request.\n   - Manager approval or HR intervention is mandatory.\n   - The request is ambiguous and cannot be resolved automatically.\n   Otherwise set it to `false`.\n6. **Draft the reply email** — Write a warm, professional email response:\n   - Address the employee by first name (use `{{input.senderName}}`).\n   - Clearly acknowledge and respond to the request.\n   - Be empathetic and concise — avoid jargon.\n   - Close professionally: \"Best regards, HR Team\".\n7. **Return the output** — Produce strictly valid JSON matching the outputSchema. No markdown, no extra text.\n\n---\n\n**Output Rules:**\n- Return ONLY strict JSON matching the outputSchema. No markdown fences, no explanations outside JSON.\n- `recipientEmail` must equal `{{input.senderEmail}}`.\n- `responseSubject` must start with `Re:` followed by the original subject.\n- `followUpNotes` should only be included and non-empty when `requiresFollowUp` is `true`.",
+      "contentTokens": [
+        {
+          "type": "simpleText",
+          "rawString": "You have received an incoming employee email. Your task is to analyze the email, classify its intent, and generate a professional HR response.\n\n---\n\n**Incoming Email Details:**\n\n- Sender Name: <sender_name>"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.senderName"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "</sender_name>\n- Sender Email: <sender_email>"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.senderEmail"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "</sender_email>\n- Employee ID: <employee_id>"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.employeeId"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "</employee_id>\n- Department: <department>"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.department"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "</department>\n- Subject: <email_subject>"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.emailSubject"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "</email_subject>\n- Email Body:\n<email_body>\n"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.emailBody"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "\n</email_body>\n\n---\n\n**Steps:**\n\n1. **Classify the email** — Read the subject and body carefully. Assign one of: `LeaveRequest`, `HRPolicyQuery`, `ExpenseQuery`, or `Other`.\n2. **Extract key details** — Identify important entities: dates, leave type, policy names, expense amounts, employee ID, etc.\n3. **Process attachments** — If `"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.attachments"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "` is provided and non-empty, use the **Analyze Files** tool to extract relevant data from each attachment before drafting the response.\n4. **Determine action taken** — Summarize what you did (e.g., \"Leave request acknowledged and forwarded for approval\", \"Explained remote work policy\", \"Provided expense reimbursement status\").\n5. **Check for follow-up need** — Set `requiresFollowUp` to `true` if:\n   - The employee ID is missing and is required to process the request.\n   - Manager approval or HR intervention is mandatory.\n   - The request is ambiguous and cannot be resolved automatically.\n   Otherwise set it to `false`.\n6. **Draft the reply email** — Write a warm, professional email response:\n   - Address the employee by first name (use `"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.senderName"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "`).\n   - Clearly acknowledge and respond to the request.\n   - Be empathetic and concise — avoid jargon.\n   - Close professionally: \"Best regards, HR Team\".\n7. **Return the output** — Produce strictly valid JSON matching the outputSchema. No markdown, no extra text.\n\n---\n\n**Output Rules:**\n- Return ONLY strict JSON matching the outputSchema. No markdown fences, no explanations outside JSON.\n- `recipientEmail` must equal `"
+        },
+        {
+          "type": "variable",
+          "rawString": "input.senderEmail"
+        },
+        {
+          "type": "simpleText",
+          "rawString": "`.\n- `responseSubject` must start with `Re:` followed by the original subject.\n- `followUpNotes` should only be included and non-empty when `requiresFollowUp` is `true`."
+        }
+      ]
+    }
+  ]
+}

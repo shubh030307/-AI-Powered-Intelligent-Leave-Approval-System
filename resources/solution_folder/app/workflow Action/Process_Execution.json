@@ -1,0 +1,44 @@
+{
+  "docVersion": "1.0.0",
+  "resource": {
+    "name": "Process Execution",
+    "kind": "app",
+    "type": "workflow Action",
+    "apiVersion": "apps.uipath.com/v1",
+    "projectKey": "a0d97c31-99e1-4e64-9cbf-b89c0936983d",
+    "isOverridable": true,
+    "dependencies": [
+      {
+        "name": "Process Execution",
+        "kind": "appVersion"
+      },
+      {
+        "name": "Process Execution",
+        "kind": "process"
+      }
+    ],
+    "runtimeDependencies": [],
+    "files": [],
+    "folders": [
+      {
+        "fullyQualifiedName": "solution_folder"
+      }
+    ],
+    "spec": {
+      "name": "Process Execution",
+      "description": null,
+      "type": "workflow Action",
+      "version": null,
+      "appSystemName": null,
+      "appVersionRef": {
+        "key": "689dd017-c25b-4f62-bcc5-6420addcb135"
+      },
+      "codeBehindProcess": {
+        "key": "7fd231b8-5382-4f0e-8ceb-7dda9be61d32"
+      },
+      "actionSchema": null
+    },
+    "locks": [],
+    "key": "cea5e392-cb2a-4f37-a1dc-fa850e72d4cd"
+  }
+}

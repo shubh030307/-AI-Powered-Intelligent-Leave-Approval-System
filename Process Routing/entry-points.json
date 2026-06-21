@@ -1,0 +1,158 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+  "$id": "entry-points.json",
+  "entryPoints": [
+    {
+      "filePath": "/content/agent.json",
+      "type": "agent",
+      "uniqueId": "8ba0a015-3c52-481b-81c0-2a15867bb763",
+      "input": {
+        "type": "object",
+        "properties": {
+          "senderName": {
+            "type": "string",
+            "description": "Full name of the employee sending the email. Used to personalize the reply. Example: 'Jane Doe'. Must not be empty."
+          },
+          "senderEmail": {
+            "type": "string",
+            "format": "email",
+            "description": "Email address of the employee. Used to match against HR records and as the reply-to address. Example: 'jane.doe@company.com'. Must not be empty."
+          },
+          "employeeId": {
+            "type": "string",
+            "description": "Unique employee ID. Used to look up records in connected data sources (Excel/Google Sheets). Example: 'EMP-00456'. Omit if not provided in the email."
+          },
+          "department": {
+            "type": "string",
+            "description": "Department the employee belongs to. Helps route requests and apply department-specific policies. Example: 'Finance', 'Engineering'. Omit if not known."
+          },
+          "emailSubject": {
+            "type": "string",
+            "description": "Subject line of the incoming employee email. Used together with emailBody for intent classification. Example: 'Sick Leave Request - April 2026'. Must not be empty."
+          },
+          "emailBody": {
+            "type": "string",
+            "description": "Full plain-text body of the incoming employee email. Primary field used to detect intent, extract entities (dates, amounts, policy names), and generate the response. Must not be empty."
+          },
+          "dataAttachment": {
+            "$ref": "#/definitions/job-attachment",
+            "description": "Optional CSV or spreadsheet file (Excel/Google Sheets export) containing employee records, leave balances, or expense data relevant to this request."
+          },
+          "supportingDocuments": {
+            "type": "array",
+            "description": "Optional supporting documents attached to the email, such as medical certificates, expense receipts, or approval forms.",
+            "items": {
+              "$ref": "#/definitions/job-attachment"
+            }
+          }
+        },
+        "required": [
+          "senderName",
+          "senderEmail",
+          "emailSubject",
+          "emailBody"
+        ],
+        "definitions": {
+          "job-attachment": {
+            "type": "object",
+            "required": [
+              "ID"
+            ],
+            "x-uipath-resource-kind": "JobAttachment",
+            "properties": {
+              "ID": {
+                "type": "string",
+                "description": "Orchestrator attachment key"
+              },
+              "FullName": {
+                "type": "string",
+                "description": "File name"
+              },
+              "MimeType": {
+                "type": "string",
+                "description": "The MIME type of the content, such as \"application/json\" or \"image/png\""
+              },
+              "Metadata": {
+                "type": "object",
+                "description": "Dictionary<string, string> of metadata",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "title": "Inputs"
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "intent": {
+            "type": "string",
+            "enum": [
+              "LeaveRequest",
+              "HRPolicyQuery",
+              "ExpenseQuery",
+              "Unknown"
+            ],
+            "description": "Classified intent of the incoming email. Must be exactly one of: 'LeaveRequest', 'HRPolicyQuery', 'ExpenseQuery', 'Unknown'. Set to 'Unknown' only when the email cannot be classified after careful analysis."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Processed",
+              "Pending",
+              "EmployeeNotFound",
+              "Error"
+            ],
+            "description": "Processing outcome. 'Processed' = request fully handled. 'Pending' = intent unclear or required data missing. 'EmployeeNotFound' = no matching employee record found in data source. 'Error' = system or data error encountered."
+          },
+          "extractedData": {
+            "type": "object",
+            "description": "Key entities extracted from the email body. For LeaveRequest: leaveType, startDate, endDate, reason. For ExpenseQuery: expenseType, amount, currency, period. For HRPolicyQuery: policyName, topicKeywords. Always include only fields relevant to the detected intent.",
+            "additionalProperties": true
+          },
+          "responseSubject": {
+            "type": "string",
+            "description": "Subject line for the outgoing HR reply. Must begin with 'Re:' followed by the original emailSubject. Example: 'Re: Sick Leave Request - April 2026'."
+          },
+          "responseBody": {
+            "type": "string",
+            "description": "Full body of the professional HR reply email. Must include: greeting by first name, acknowledgment of the request, resolution or next steps, and a professional closing signed 'HR Team'. Must be clear, empathetic, and concise. Must NOT contain assumed or fabricated data."
+          },
+          "recipientEmail": {
+            "type": "string",
+            "format": "email",
+            "description": "Email address for the outgoing reply. Must always equal the senderEmail value from input."
+          },
+          "actionTaken": {
+            "type": "string",
+            "description": "Brief description of what the agent did to process this request. Example: 'Leave request extracted and forwarded for manager approval', 'Remote work policy retrieved and explained', 'Expense record fetched from Google Sheets for EMP-00456'."
+          },
+          "requiresManualReview": {
+            "type": "boolean",
+            "description": "True if the case requires a human HR team member to review or intervene. False if fully resolved automatically."
+          },
+          "manualReviewReason": {
+            "type": "string",
+            "description": "Explanation for why manual review is required. Only populated when requiresManualReview is true. Example: 'Employee ID not found in connected data source', 'Leave dates conflict with existing approved leave'."
+          },
+          "errorMessage": {
+            "type": "string",
+            "description": "Technical error description when status is 'Error'. Omit or leave empty for all other statuses."
+          }
+        },
+        "required": [
+          "intent",
+          "status",
+          "responseSubject",
+          "responseBody",
+          "recipientEmail",
+          "actionTaken",
+          "requiresManualReview"
+        ],
+        "title": "Outputs"
+      }
+    }
+  ]
+}

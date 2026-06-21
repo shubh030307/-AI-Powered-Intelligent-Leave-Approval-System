@@ -1,0 +1,43 @@
+{
+  "DocVersion": "1.0.0",
+  "StudioMinVersion": "2025.04.0",
+  "SolutionId": "1adb1402-bb76-4caf-95cf-08de8c165d04",
+  "Projects": [
+    {
+      "Type": "WebApp",
+      "ProjectRelativePath": "Process Execution/project.uiproj",
+      "Id": "a0d97c31-99e1-4e64-9cbf-b89c0936983d"
+    },
+    {
+      "Type": "ProcessOrchestration",
+      "ProjectRelativePath": "Final Structure/project.uiproj",
+      "Id": "bea26353-7920-4454-8dc6-0a0e29209546"
+    },
+    {
+      "Type": "Agent",
+      "ProjectRelativePath": "Intent Classification/project.uiproj",
+      "Id": "ea5bdde6-702b-4606-82c8-118da48f967e"
+    },
+    {
+      "Type": "Agent",
+      "ProjectRelativePath": "Process Routing/project.uiproj",
+      "Id": "cabcbe78-5d10-4604-83fa-1cfbb8a9d47a"
+    },
+    {
+      "Type": "Process",
+      "ProjectRelativePath": "Email Sent/project.uiproj",
+      "Id": "3e4a8774-0a7e-4654-b3ae-7ca0e0b00e38"
+    },
+    {
+      "Type": "Process",
+      "ProjectRelativePath": "Email Reception/project.uiproj",
+      "Id": "4bd3045a-710a-473c-9a56-e3b66415cd26"
+    },
+    {
+      "Type": "Agent",
+      "ProjectRelativePath": "Email Response Generation/project.uiproj",
+      "Id": "69cb9f46-6681-4197-b7e3-47ffda77d3e0"
+    }
+  ],
+  "AutomationHubIdeaUrl": null
+}

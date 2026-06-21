@@ -1,0 +1,149 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+  "$id": "entry-points.json",
+  "entryPoints": [
+    {
+      "filePath": "/content/agent.json",
+      "type": "agent",
+      "uniqueId": "c9a51217-25df-437e-a688-5edf077ebad1",
+      "input": {
+        "type": "object",
+        "properties": {
+          "employeeName": {
+            "type": "string",
+            "description": "Full name of the employee the response is being generated for. Used to personalize the greeting. Example: 'John Smith'. Must not be empty."
+          },
+          "employeeEmail": {
+            "type": "string",
+            "format": "email",
+            "description": "Email address of the employee. Used as the recipient address for the generated response. Example: 'john.smith@company.com'. Must not be empty."
+          },
+          "originalSubject": {
+            "type": "string",
+            "description": "Subject line of the original email received from the employee. Used to construct the reply subject with 'Re:' prefix. Example: 'Annual Leave Request - May 2026'. Must not be empty."
+          },
+          "intent": {
+            "type": "string",
+            "enum": [
+              "LeaveRequest",
+              "HRPolicyQuery",
+              "ExpenseQuery",
+              "Unknown"
+            ],
+            "description": "Classified intent of the employee's request as determined by the HR processing agent. Drives the tone, structure, and content of the generated response. Must be one of: 'LeaveRequest', 'HRPolicyQuery', 'ExpenseQuery', 'Unknown'."
+          },
+          "requestStatus": {
+            "type": "string",
+            "enum": [
+              "Processed",
+              "Pending",
+              "EmployeeNotFound",
+              "Error"
+            ],
+            "description": "Processing status from the upstream HR agent. Determines what kind of response to generate. 'Processed' = full resolution. 'Pending' = awaiting data or clarification. 'EmployeeNotFound' = no record found. 'Error' = system issue."
+          },
+          "retrievedData": {
+            "type": "object",
+            "description": "Structured data retrieved from the HR system relevant to the employee's request. For LeaveRequest: include leaveType, startDate, endDate, remainingBalance, approvalStatus. For HRPolicyQuery: include policyName, policySummary, keyPoints. For ExpenseQuery: include claimReference, expenseType, amount, currency, submissionDate, reimbursementStatus. Only include fields that have verified values — do not include null or fabricated entries.",
+            "additionalProperties": true
+          },
+          "extractedRequestDetails": {
+            "type": "object",
+            "description": "Key details extracted from the employee's original email. For LeaveRequest: leaveType, startDate, endDate, reason. For ExpenseQuery: expenseType, amount, period. For HRPolicyQuery: policyName, topicKeywords. Used to ensure the response directly addresses what the employee asked.",
+            "additionalProperties": true
+          },
+          "pendingReason": {
+            "type": "string",
+            "description": "Explanation of why the request is pending or unresolved. Only provided when requestStatus is 'Pending', 'EmployeeNotFound', or 'Error'. Used to inform the employee what is missing or what they need to do. Example: 'Employee ID could not be matched in the system'. Omit when requestStatus is 'Processed'."
+          },
+          "additionalContext": {
+            "type": "string",
+            "description": "Any additional notes or context from the HR team or processing agent to incorporate into the response. Example: 'Manager has already been notified', 'Policy was updated last month'. Optional — omit if not available."
+          }
+        },
+        "required": [
+          "employeeName",
+          "employeeEmail",
+          "originalSubject",
+          "intent",
+          "requestStatus",
+          "retrievedData"
+        ],
+        "title": "Inputs"
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "responseSubject": {
+            "type": "string",
+            "description": "Subject line for the outgoing email reply. Must always begin with 'Re:' followed by the original subject. Example: 'Re: Annual Leave Request - May 2026'."
+          },
+          "responseBody": {
+            "type": "string",
+            "description": "Complete, ready-to-send body of the professional HR email response. Must include: (1) Greeting by first name, (2) Acknowledgment of the specific request, (3) Accurate resolution or next steps using only verified retrieved data, (4) Professional closing signed 'Best regards, HR Team'. Must be warm, concise, and contain zero fabricated or assumed information."
+          },
+          "recipientEmail": {
+            "type": "string",
+            "format": "email",
+            "description": "Recipient email address for the outgoing reply. Must always match the employeeEmail from the input exactly."
+          },
+          "intentAddressed": {
+            "type": "string",
+            "enum": [
+              "LeaveRequest",
+              "HRPolicyQuery",
+              "ExpenseQuery",
+              "Unknown"
+            ],
+            "description": "The intent category that the generated response addresses. Must match the input intent field."
+          },
+          "responseReady": {
+            "type": "boolean",
+            "description": "True if the email is complete and ready to send without any further edits. False if the email contains placeholders or requires manual HR review before sending."
+          },
+          "qualityChecks": {
+            "type": "object",
+            "description": "Validation flags confirming the quality of the generated email.",
+            "properties": {
+              "matchesIntent": {
+                "type": "boolean",
+                "description": "True if the response content correctly matches the identified intent."
+              },
+              "noFabricatedData": {
+                "type": "boolean",
+                "description": "True if the response contains only information sourced from retrievedData or extractedRequestDetails — no assumptions or invented facts."
+              },
+              "professionalTone": {
+                "type": "boolean",
+                "description": "True if the tone of the email is polite, professional, and empathetic throughout."
+              },
+              "fullyAddressesQuery": {
+                "type": "boolean",
+                "description": "True if the response completely addresses the employee's query with no unanswered aspects."
+              }
+            },
+            "required": [
+              "matchesIntent",
+              "noFabricatedData",
+              "professionalTone",
+              "fullyAddressesQuery"
+            ]
+          },
+          "reviewNotes": {
+            "type": "string",
+            "description": "Optional notes for the HR team if responseReady is false. Describes what manual edits or verifications are needed before the email can be sent. Omit when responseReady is true."
+          }
+        },
+        "required": [
+          "responseSubject",
+          "responseBody",
+          "recipientEmail",
+          "intentAddressed",
+          "responseReady",
+          "qualityChecks"
+        ],
+        "title": "Outputs"
+      }
+    }
+  ]
+}
